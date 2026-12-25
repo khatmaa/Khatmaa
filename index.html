@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مَشرُوعُ خَتمَةِ العُمُرِ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f5c4a">
 <meta name="claude:search" content="نموذج أولي لتطبيق حفظ القرآن الكريم ومراجعته. يختار المستخدم الرواية ثم الجزء ثم الربع، ويعلّم ما حفظه. واجهة عربية بلون أخضر.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa&display=swap" rel="stylesheet">
 <style>
@@ -356,6 +359,7 @@ document.getElementById('pc').onclick=function(){history.back()};
 document.getElementById('pr').onclick=function(){rot=!rot;size()};
 addEventListener('popstate',hide);addEventListener('resize',size);
 })();
+if('serviceWorker' in navigator&&!/claude/.test(location.hostname)&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 draw();
 </script>
 </body>
