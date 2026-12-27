@@ -25,7 +25,7 @@ button.p,a.p{background:var(--main);color:var(--on);border-color:var(--main)}
 .l{display:grid;gap:8px}
 .done{border:2px solid var(--gold)}
 a.btn[href*="/search?query="]{background:transparent;color:var(--ink);border:1px dashed var(--line);opacity:.6}
-.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
 main{padding-bottom:90px!important}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:999px;margin:8px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 .tabs button{border:0;border-radius:999px;background:transparent;font-weight:700}
@@ -43,6 +43,10 @@ button.rw.hi{border:2px solid #4f9e5c}
 .mt{display:flex;gap:16px;font-size:.85rem;color:var(--gold)}
 .mt b{color:#4f9e5c}
 .nav button{font-size:.9rem;padding:8px 2px}
+#rp{display:none;position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:8px 10px}
+.rh{display:flex;justify-content:space-between;gap:8px}.rh button{width:44px;padding:2px}
+.rc{display:flex;gap:6px;align-items:center}.rc button{width:56px;padding:2px}.rc input{flex:1;min-width:0}
+main{padding-bottom:210px!important}
 .mark{background:var(--gold);border-color:var(--gold);color:var(--on)}
 .pg{background:#7a4ea3;border-color:#7a4ea3;color:#fff}
 small{display:block;color:var(--gold)}
@@ -57,7 +61,9 @@ small{display:block;color:var(--gold)}
 <body>
 <main id="app"></main>
 <div id="pv"><div class="bar"><button id="pc">✕ إغلاق</button><button id="pr">⟳ تدوير</button><a id="py" target="_blank" rel="noopener">يوتيوب ↗</a></div><div id="st"></div></div>
-<nav class="nav"><button id="nh">🏠 الرئيسية</button><button id="nl">🕋 الحرمين مباشر</button><button id="ns">⚙️ الإعدادات</button></nav>
+<div id="rp"><div class="rh"><span><b id="rn"></b><small id="rs"></small></span><button id="rx">✕</button></div><div class="rc"><button id="rb">⏮</button><button id="rt">▶</button><button id="rf">⏭</button><input id="rv" type="range" min="0" max="1" step="0.05" value="1" aria-label="الصوت"></div></div>
+<nav class="nav"><button id="nh">🏠 الرئيسية</button><button id="nl">🕋 الحرمين مباشر</button><button id="nr">📻 الراديو</button><button id="ns">⚙️ الإعدادات</button></nav>
+<script src="radios.js"></script>
 <script>
 var S={r:'',d:{},last:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('khatma')||'{}'))}catch(e){}
@@ -250,7 +256,7 @@ function name(q){return 'الحزب '+(Math.floor(q/4)+1)+' الربع '+N[q%4]}
 function count(j){var c=0;for(var i=0;i<8;i++)if(S.d[(j-1)*8+i])c++;return c}
 function draw(){
 app.textContent='';var v=view[0],a=view[1];
-if(v!='home')btn(app,'رجوع',function(){if(v=='riwaya')go('home');else if(v=='juzs')go('riwaya');else if(v=='juz')go('juzs');else if(v=='t')go('home');else if(v=='m')go('t');else if(v=='n')go('juzs',232);else if(v=='u')go('home');else if(v=='z')go('home');else if(v=='h')go('z');else if(v=='k')go('t');else if(v=='C')go('home');else if(v=='Y')go('C');else if(v=='X')go('Y',a);else if(v=='W'){if(view[4])go('W',a,view[2],view[3]);else go('X',a,view[2])}else if(v=='F')go('home');else if(v=='B'||v=='A')go('F');else if(v=='O')go('u');else if(v=='J')go('t');else if(v=='TF'||v=='AP')go('home');else if(v=='TS')go('TF');else if(v=='S')go('home');else if(v=='H')go('home');else if(v=='p')go('q',a);else go('juzs',a)});
+if(v!='home')btn(app,'رجوع',function(){if(v=='riwaya')go('home');else if(v=='juzs')go('riwaya');else if(v=='juz')go('juzs');else if(v=='t')go('home');else if(v=='m')go('t');else if(v=='n')go('juzs',232);else if(v=='u')go('home');else if(v=='z')go('home');else if(v=='h')go('z');else if(v=='k')go('t');else if(v=='C')go('home');else if(v=='Y')go('C');else if(v=='X')go('Y',a);else if(v=='W'){if(view[4])go('W',a,view[2],view[3]);else go('X',a,view[2])}else if(v=='F')go('home');else if(v=='B'||v=='A')go('F');else if(v=='O')go('u');else if(v=='J')go('t');else if(v=='TF'||v=='AP')go('home');else if(v=='TS')go('TF');else if(v=='S')go('home');else if(v=='H')go('home');else if(v=='RD')go('home');else if(v=='p')go('q',a);else go('juzs',a)});
 if(v=='home'){
 el('h1','مَشرُوعُ خَتمَةِ العُمُرِ');var l=box('l');
 btn(l,'ابدأ رحلتك في الحفظ',function(){go(S.r?'juzs':'riwaya')},'p');
@@ -327,6 +333,14 @@ if(v=='S'){el('h2','الإعدادات');var l=box('l');btn(l,'تغيير الر
 if(v=='H'){el('h2','الحرمين مباشر');var tb=box('tabs');var m=a||0;[['المسجد الحرام','IsJTAdC3-Jw'],['المسجد النبوي','lsOqkXH9reI']].forEach(function(x,i){btn(tb,x[0],function(){go('H',i)},i==m?'on':'')});
 var id=m?'lsOqkXH9reI':'IsJTAdC3-Jw';if(location.protocol.indexOf('http')==0&&!/claude/.test(location.hostname)){var f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000';app.appendChild(f)}
 var w=el('p','');var y=document.createElement('a');y.className='btn';y.textContent='فتح البث في يوتيوب';y.href='https://www.youtube.com/live/'+id;y.target='_blank';y.rel='noopener';w.appendChild(y);el('small','يحتاج البث إلى اتصال بالإنترنت')}
+if(v=='RD'){el('h2','📻 راديو القرآن الكريم');if(!window.RADIO){el('p','ملف radios.js غير موجود. ارفعه مع index.html.')}else{if(!RL&&!RLtried){RLtried=1;fetch(RADIO.api).then(function(x){return x.json()}).then(function(j){RL=j.radios||[];if(view[0]=='RD')draw()}).catch(function(){RL=[];if(view[0]=='RD')draw()})}
+el('small',!RL?'جارٍ تحميل قائمة البث…':RL.length?'اضغط على القارئ للاستماع':'تعذر تحميل القائمة. تعمل الإذاعات ذات الرابط الثابت فقط.');
+var tb=box('g');['المفضلة ⭐'].concat(RADIO.cats.map(function(c){return c.t})).forEach(function(t,i){btn(tb,t,function(){go('RD',i)},(a===undefined?1:a)==i?'pg':'')});tb.style.gridTemplateColumns='1fr 1fr';
+var k=a===undefined?1:a,all=[];RADIO.cats.forEach(function(c){c.items.forEach(function(s){var p=s.split('|');all.push({n:p[0],u:p[1]||find(p[0],c.r),r:c.r})})});
+var list=k==0?all.filter(function(x){return(S.fav||[]).indexOf(x.r+x.n)>-1}):all.filter(function(x){return x.r==RADIO.cats[k-1].r&&RADIO.cats[k-1].items.some(function(s){return s.split('|')[0]==x.n})});
+var l=box('l');l.style.marginTop='10px';if(!list.length)el('p','لا توجد مفضلة بعد. اضغط ☆ بجانب القارئ.');
+var q=list.filter(function(x){return x.u});list.forEach(function(x){var row=document.createElement('div');row.style.cssText='display:flex;gap:6px';var f=(S.fav||[]).indexOf(x.r+x.n)>-1;var s=btn(row,f?'★':'☆',function(){S.fav=S.fav||[];var i=S.fav.indexOf(x.r+x.n);if(i>-1)S.fav.splice(i,1);else S.fav.push(x.r+x.n);save();draw()});s.style.width='52px';
+if(x.u){var b=btn(row,'▶ '+x.n,function(){play(q,q.indexOf(x))},'p')}else{var h=document.createElement('a');h.className='btn';h.textContent=x.n+(RL?' - صفحة الاستماع ↗':'');h.href=RADIO.page;h.target='_blank';h.rel='noopener';row.appendChild(h)}l.appendChild(row)})}}
 if(v=='p'){
 el('h2','صفحات الربع مكررة');el('small',name(a));var l=box('l');
 if(a<P.length)(S.r==R[1]?['الشيخ ياسين الجزائري']:S.r==R[0]?['الشيخ عبد الحميد القريو']:['الشيخ سعد الغامدي','الشيخ د. يحيى الغوثاني']).forEach(function(s){el('h2',s);l=box('l');for(var p=P[a][0];p<=P[a][1];p++){var t='ص '+p+' - سورة '+snp(p)+' - مكررة 7 مرات';var x=document.createElement('a');x.className='btn p';x.textContent=t;var u=pg(s,p);if(u==='')x.textContent=t+' (قريباً)';else{x.target='_blank';x.rel='noopener';x.href=u||'https://www.youtube.com/@hifdh-quran/search?query='+encodeURIComponent(t+' '+s)}l.appendChild(x)}});
@@ -373,6 +387,18 @@ document.getElementById('pr').onclick=function(){rot=!rot;size()};
 addEventListener('popstate',hide);addEventListener('resize',size);
 })();
 if('serviceWorker' in navigator&&!/claude/.test(location.hostname)&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+var RL=null,RLtried=0,au=new Audio(),PQ=[],PI=0;
+function nz(t){return t.replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/عبد /g,'عبد')}
+function find(n,r){if(!RL||r=='gen'&&!RL.length)return '';var w=nz(n).split(' ').filter(function(x){return x.length>2&&x!='اذاعه'&&x!='القران'&&x!='الكريم'&&x!='من'});var m=RL.filter(function(x){var t=nz(x.name),ws=t.indexOf('ورش')>-1,other=/قالون|الدوري|السوسي|شعبه|خلف|البزي|قنبل|ترجمه|تفسير/.test(t);if(r=='warsh'&&!ws)return false;if(r=='hafs'&&(ws||other))return false;return w.length&&w.every(function(y){return t.indexOf(y.replace(/^ال/,''))>-1})});return m.length?m[0].url:''}
+function bar(st){var b=document.getElementById('rp');b.style.display='block';document.getElementById('rn').textContent=PQ[PI].n;document.getElementById('rs').textContent=st;document.getElementById('rt').textContent=au.paused?'▶':'⏸'}
+function play(q,i){PQ=q;PI=(i+q.length)%q.length;au.src=PQ[PI].u;bar('⏳ جارٍ التحميل…');au.play().catch(function(){bar('تعذر التشغيل')})}
+au.onplaying=function(){bar('🔴 يُبث الآن')};au.onwaiting=function(){bar('⏳ جارٍ التحميل…')};au.onpause=function(){if(au.getAttribute('src'))bar('متوقف')};au.onerror=function(){if(au.getAttribute('src'))bar('تعذر تشغيل هذا البث')};
+document.getElementById('rt').onclick=function(){au.paused?au.play():au.pause()};
+document.getElementById('rb').onclick=function(){play(PQ,PI-1)};document.getElementById('rf').onclick=function(){play(PQ,PI+1)};
+document.getElementById('rv').oninput=function(){au.volume=this.value};
+document.getElementById('rx').onclick=function(){au.pause();au.removeAttribute('src');au.load();document.getElementById('rp').style.display='none'};
+document.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('a');if(x&&/youtu/.test(x.href))au.pause()},true);
+document.getElementById('nr').onclick=function(){go('RD')};
 draw();
 </script>
 </body>
