@@ -71,6 +71,40 @@ small{display:block;color:var(--gold)}
 <nav class="nav"><button id="nh">🏠 الرئيسية</button><button id="nl">🕋 الحرمين مباشر</button><button id="ns">⚙️ الإعدادات</button></nav>
 <script src="radios.js"></script>
 <script>
+// إذا لم يكن ملف radios.js مرفوعاً، أنشئ قائمة الإذاعات الأساسية هنا.
+if (!window.RADIO) {
+  window.RADIO = {
+    api: '',
+    cats: [
+      {r:'hafs', items:[]},
+      {r:'warsh', items:[]},
+      {r:'gen', items:[
+        'إذاعة القرآن الكريم من الشارقة|https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio|https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8',
+        'إذاعة القرآن الكريم من مكة المكرمة|https://n05.radiojar.com/4wqre23fytzuv|https://edge.mixlr.com/channel/rwumx',
+        'إذاعة القرآن الكريم السعودية|https://live.kwikmotion.com/sbrksaquranradiolive/srpksaquranradio/playlist.m3u8|https://m.live.net.sa:1935/live/quransa/playlist.m3u8'
+      ]}
+    ]
+  };
+} else {
+  // أضف الإذاعات المطلوبة إلى تبويب «إذاعات» دون تكرارها.
+  var extraQuranStations = [
+    'إذاعة القرآن الكريم من الشارقة|https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio|https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8',
+    'إذاعة القرآن الكريم من مكة المكرمة|https://n05.radiojar.com/4wqre23fytzuv|https://edge.mixlr.com/channel/rwumx',
+    'إذاعة القرآن الكريم السعودية|https://live.kwikmotion.com/sbrksaquranradiolive/srpksaquranradio/playlist.m3u8|https://m.live.net.sa:1935/live/quransa/playlist.m3u8'
+  ];
+  var generalRadioCategory = window.RADIO.cats && window.RADIO.cats.find(function(c){return c.r === 'gen';});
+  if (generalRadioCategory) {
+    generalRadioCategory.items = generalRadioCategory.items || [];
+    extraQuranStations.forEach(function(station) {
+      var stationName = station.split('|')[0];
+      if (!generalRadioCategory.items.some(function(item){return item.split('|')[0] === stationName;})) {
+        generalRadioCategory.items.push(station);
+      }
+    });
+  }
+}
+</script>
+<script>
 var S={r:'',d:{},last:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('khatma')||'{}'))}catch(e){}
 function save(){try{localStorage.setItem('khatma',JSON.stringify(S))}catch(e){}}
@@ -343,7 +377,7 @@ if(v=='RD'){var k=a||0;if(!window.RADIO){el('p','ملف radios.js غير موج�
 if(!RL&&!RLtried){RLtried=1;fetch(RADIO.api).then(function(x){return x.json()}).then(function(j){RL=j.radios||[];if(view[0]=='RD')draw()}).catch(function(){RL=[];if(view[0]=='RD')draw()})}
 var hd=box('rhd');hd.innerHTML='<div>📻</div><b>راديو القرآن الكريم</b><small>تلاوة لا تنقطع · بلا إعلانات</small>';
 var tb=box('tabs t4');['حفص','ورش','إذاعات','⭐'].forEach(function(t,i){btn(tb,t,function(){go('RD',i)},i==k?'on':'')});
-var all=[];RADIO.cats.forEach(function(c){c.items.forEach(function(s){var p=s.split('|'),u=p.slice(1),f=c.r=='gen'?'':find(p[0],c.r);if(f&&u.indexOf(f)<0)u.push(f);if(u.length)all.push({n:p[0],us:u,r:c.r})})});
+var all=[];RADIO.cats.forEach(function(c){c.items.forEach(function(s){var p=s.split('|'),u=p.slice(1),f=c.r=='gen'?'':find(p[0],c.r);if(nz(p[0]).indexOf('العفاسي')>-1||nz(p[0]).indexOf('مشاري')>-1)return;if(f&&u.indexOf(f)<0)u.push(f);if(u.length)all.push({n:p[0],us:u,r:c.r})})});
 S.fav=S.fav||[];var list=all.filter(function(x){return k==3?S.fav.indexOf(x.r+x.n)>-1:x.r==RADIO.cats[k].r});
 var f=document.createElement('input');f.className='fi';f.placeholder='🔍 ابحث عن قارئ';app.appendChild(f);
 if(list.length){btn(box('l'),'🎲 تلاوة على البركة',function(){play(list,Math.floor(Math.random()*list.length))},'pg')}
