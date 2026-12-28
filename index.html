@@ -98,14 +98,19 @@ small{display:block;color:var(--gold)}
     }
   });
 
-  // عبدالعزيز سحيم قارئ برواية ورش؛ رابط صدى يفتح صفحة بثه الخارجية.
+  // عبدالعزيز سحيم يُعرض ضمن ورش فقط، مع إزالة أي نسخة مكررة من بقية التصنيفات.
+  RADIO.cats.forEach(function(c){
+    if (c.r !== 'warsh' && Array.isArray(c.items)) {
+      c.items = c.items.filter(function(item){ var n=item.split('|')[0]; return !(n.indexOf('عبد')>-1 && (n.indexOf('سحيم')>-1 || n.indexOf('السحيم')>-1)); });
+    }
+  });
   var warsh = RADIO.cats.find(function(c){ return c.r === 'warsh'; });
   if (!warsh) {
     warsh = {r:'warsh', items:[]};
     RADIO.cats.splice(Math.min(1, RADIO.cats.length), 0, warsh);
   }
   warsh.items = warsh.items || [];
-  var sheim = 'عبدالعزيز سحيم - ورش عن نافع|https://sadaa.app/ar/station/mp3quran-307';
+  var sheim = 'عبدالعزيز السحيم - ورش عن نافع|https://sadaa.app/ar/station/mp3quran-307';
   if (!warsh.items.some(function(item){ return item.split('|')[0] === sheim.split('|')[0]; })) {
     warsh.items.push(sheim);
   }
@@ -300,6 +305,7 @@ function box(cls){var d=document.createElement('div');d.className=cls;app.append
 function btn(p,text,fn,cls,sub){var b=document.createElement('button');b.textContent=text;b.className=cls||'';b.onclick=fn;if(sub){var s=document.createElement('small');s.textContent=sub;b.appendChild(s)}p.appendChild(b);return b}
 function juzOf(q){return Math.floor(q/8)+1}
 var quarterStartInfo={};
+var juzSurahInfo={};
 var quarterInfoLoading=false;
 function loadQuarterInfo(){
 if(quarterInfoLoading||Object.keys(quarterStartInfo).length)return;
@@ -309,9 +315,14 @@ fetch('https://api.alquran.cloud/v1/quran-uthmani').then(function(r){if(!r.ok)th
 (s.ayahs||[]).forEach(function(a){
 var h=+a.hizbQuarter;
 if(h>0&&!quarterStartInfo[h])quarterStartInfo[h]={surah:s.name,ayah:a.numberInSurah};
+var z=+a.juz;
+if(z>0){
+  juzSurahInfo[z]=juzSurahInfo[z]||[];
+  if(juzSurahInfo[z].indexOf(s.name)===-1)juzSurahInfo[z].push(s.name);
+}
 });
 });
-if(Object.keys(quarterStartInfo).length&&['W','q','p','juzs'].indexOf(view[0])>-1)draw();
+if((Object.keys(quarterStartInfo).length||Object.keys(juzSurahInfo).length)&&['W','q','p','juzs'].indexOf(view[0])>-1)draw();
 }).catch(function(){}).finally(function(){quarterInfoLoading=false});
 }
 function name(q){
@@ -386,7 +397,7 @@ if(v=='W'){var t=view[2],s=view[3],j=view[4];el('h2','الشيخ '+s);el('small'
 var link=function(p,text,u){var x=document.createElement('a');var rb=t==1||t==2;x.className=u||rb?'btn p':'btn';x.textContent=text+(rb&&!u?' (قريباً)':'');if(u||!rb){x.target='_blank';x.rel='noopener';x.href=u||'https://www.youtube.com/@hifdh-quran/search?query='+encodeURIComponent(text+' '+s)}p.appendChild(x)};
 if(t==0){var g=box('g');for(var h=1;h<=60;h++)link(g,'الحزب '+h)}
 else{if(t==3){var f=document.createElement('input');f.type='number';f.min=1;f.max=604;f.placeholder='اذهب إلى صفحة…';f.style.cssText='width:100%;font:inherit;padding:10px;margin-bottom:8px';f.onchange=function(){var n=+f.value;if(n>=1&&n<=604)go('W',a,t,s,juzPage(n))};app.appendChild(f)}
-if(!j){var g=box('g');for(var i=1;i<=30;i++)(function(i){btn(g,'الجزء '+i,function(){go('W',a,t,s,i)})})(i)}
+if(!j){var g=box('g');for(var i=1;i<=30;i++)(function(i){var detail=(juzSurahInfo[i]||[]).join('، ');btn(g,'الجزء '+i,function(){go('W',a,t,s,i)},'',detail||'تظهر أسماء السور عند توفر الاتصال')})(i)}
 else{el('h2','الجزء '+j);if(t==3){var g=box('g');for(var n=JS[j-1];n<=(j==30?604:JS[j]-1);n++){var u=pg(s,n);if(u!==null){var x=document.createElement('a');x.className='btn p';x.textContent='صفحة '+n+(u?'':' (قريباً)');if(u){x.href=u;x.target='_blank';x.rel='noopener'}g.appendChild(x)}else link(g,'صفحة '+n)}}else{var l=box('l');for(var i=0;i<8;i++){var q=(j-1)*8+i;link(l,name(q),a==1&&s=='عبد العزيز الكرعاني'?garaani(q):a==1&&t==1&&s=='عمر القزابري'?qz(q):a==1&&t==1&&s=='ياسين الجزائري'?yassine(q):a==2&&t==1&&s=='عبد الله بصفر'?bs(q):a==2&&t==1&&s=='فهد واصل المطيري'?fahd(q):q==0&&a==2?(t==2?V[0][3].u:s==='عبد الله بصفر'?V[0][0].u:''):'')}}}}}
 var yt=function(p,text,id){var x=document.createElement('a');x.className='btn pg';x.textContent=text;x.target='_blank';x.rel='noopener';x.href='https://youtube.com/playlist?list='+id;p.appendChild(x)};
 if(v=='F'){el('h2','ختمة تصحيح التلاوة');el('small','الأستاذة مشيرة جوهر - حفص عن عاصم');var l=box('g');btn(l,'سورة الفاتحة',function(){go('A')},'p');btn(l,'سورة البقرة',function(){go('B')},'p');SN.split(',').slice(0,55).concat(null).forEach(function(s){if(s===null){['قد سمع','تبارك','عمّ'].forEach(function(j){btn(l,'جزء '+j).disabled=true});return}btn(l,'سورة '+s).disabled=true})}
