@@ -88,12 +88,27 @@ small{display:block;color:var(--gold)}
     'إذاعة القرآن الكريم من القاهرة|https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8|https://stream.zeno.fm/tv0x28xvyc9uv',
     'إذاعة الزيتونة للقرآن الكريم - تونس|https://radio.radiotunisienne.tn/radiozaitouna'
   ];
+  stations.push(
+    'إذاعة الرقية الشرعية|https://server.radioroqya.com/radio/8000/roqyaweb.mp3'
+  );
   stations.forEach(function(station){
     var name = station.split('|')[0];
     if (!general.items.some(function(item){ return item.split('|')[0] === name; })) {
       general.items.push(station);
     }
   });
+
+  // عبدالعزيز سحيم قارئ برواية ورش؛ رابط صدى يفتح صفحة بثه الخارجية.
+  var warsh = RADIO.cats.find(function(c){ return c.r === 'warsh'; });
+  if (!warsh) {
+    warsh = {r:'warsh', items:[]};
+    RADIO.cats.splice(Math.min(1, RADIO.cats.length), 0, warsh);
+  }
+  warsh.items = warsh.items || [];
+  var sheim = 'عبدالعزيز سحيم - ورش عن نافع|https://sadaa.app/ar/station/mp3quran-307';
+  if (!warsh.items.some(function(item){ return item.split('|')[0] === sheim.split('|')[0]; })) {
+    warsh.items.push(sheim);
+  }
 })();
 </script>
 <script>
@@ -284,7 +299,27 @@ function el(tag,text,cls,fn){var e=document.createElement(tag);e.textContent=tex
 function box(cls){var d=document.createElement('div');d.className=cls;app.appendChild(d);return d}
 function btn(p,text,fn,cls,sub){var b=document.createElement('button');b.textContent=text;b.className=cls||'';b.onclick=fn;if(sub){var s=document.createElement('small');s.textContent=sub;b.appendChild(s)}p.appendChild(b);return b}
 function juzOf(q){return Math.floor(q/8)+1}
-function name(q){return 'الحزب '+(Math.floor(q/4)+1)+' الربع '+N[q%4]}
+var quarterStartInfo={};
+var quarterInfoLoading=false;
+function loadQuarterInfo(){
+if(quarterInfoLoading||Object.keys(quarterStartInfo).length)return;
+quarterInfoLoading=true;
+fetch('https://api.alquran.cloud/v1/quran-uthmani').then(function(r){if(!r.ok)throw new Error('metadata');return r.json()}).then(function(j){
+(j.data&&j.data.surahs||[]).forEach(function(s){
+(s.ayahs||[]).forEach(function(a){
+var h=+a.hizbQuarter;
+if(h>0&&!quarterStartInfo[h])quarterStartInfo[h]={surah:s.name,ayah:a.numberInSurah};
+});
+});
+if(Object.keys(quarterStartInfo).length&&['W','q','p','juzs'].indexOf(view[0])>-1)draw();
+}).catch(function(){}).finally(function(){quarterInfoLoading=false});
+}
+function name(q){
+var base='الحزب '+(Math.floor(q/4)+1)+' الربع '+N[q%4];
+var info=quarterStartInfo[q+1];
+return info?base+' — سورة '+info.surah+'، الآية '+info.ayah:base;
+}
+loadQuarterInfo();
 function count(j){var c=0;for(var i=0;i<8;i++)if(S.d[(j-1)*8+i])c++;return c}
 function draw(){
 app.textContent='';var v=view[0],a=view[1];
@@ -369,7 +404,7 @@ if(v=='RD'){var k=a||0;if(!window.RADIO){el('p','ملف radios.js غير موج�
 if(!RL&&!RLtried){RLtried=1;fetch(RADIO.api).then(function(x){return x.json()}).then(function(j){RL=j.radios||[];if(view[0]=='RD')draw()}).catch(function(){RL=[];if(view[0]=='RD')draw()})}
 var hd=box('rhd');hd.innerHTML='<div>📻</div><b>راديو القرآن الكريم</b><small>تلاوة لا تنقطع · بلا إعلانات</small>';
 var tb=box('tabs t4');['حفص','ورش','إذاعات','⭐'].forEach(function(t,i){btn(tb,t,function(){go('RD',i)},i==k?'on':'')});
-var all=[];RADIO.cats.forEach(function(c){c.items.forEach(function(s){var p=s.split('|'),u=p.slice(1),f=c.r=='gen'?'':find(p[0],c.r);var unwanted=['العفاسي','مشاري','آيات السكينة','ايات السكينة','أوتوتيون','اوتوتيون','أوتاتيون','خالد الجليل'];
+var all=[];RADIO.cats.forEach(function(c){c.items.forEach(function(s){var p=s.split('|'),u=p.slice(1),f=c.r=='gen'?'':find(p[0],c.r);var unwanted=['العفاسي','مشاري','آيات السكينة','ايات السكينة','أوتوتيون','اوتوتيون','أوتاتيون','اوتاتيون','أوتوتون','اوتوتون','خالد الجليل'];
 if(unwanted.some(function(word){return nz(p[0]).indexOf(word)>-1;}))return;if(f&&u.indexOf(f)<0)u.push(f);if(u.length)all.push({n:p[0],us:u,r:c.r})})});
 S.fav=S.fav||[];var list=all.filter(function(x){return k==3?S.fav.indexOf(x.r+x.n)>-1:x.r==RADIO.cats[k].r});
 var f=document.createElement('input');f.className='fi';f.placeholder='🔍 ابحث عن قارئ';app.appendChild(f);
@@ -377,7 +412,10 @@ if(list.length){btn(box('l'),'🎲 تلاوة على البركة',function(){pl
 else el('p',k==3?'لا مفضلة بعد. اضغط ☆ على أي إذاعة.':RL?'لا يوجد بث متاح.':'جارٍ التحميل…');
 var g=box('rg'),cards=[];list.forEach(function(x,i){var c=document.createElement('div');c.className='rc1';var on=PQ[PI]&&PQ[PI].n==x.n&&PQ[PI].r==x.r&&au.getAttribute('src');
 var st=btn(c,S.fav.indexOf(x.r+x.n)>-1?'★':'☆',function(){var j=S.fav.indexOf(x.r+x.n);if(j>-1)S.fav.splice(j,1);else S.fav.push(x.r+x.n);save();draw()},'fv');st.setAttribute('aria-label','المفضلة');
-var b=btn(c,'',function(){play(list,i);draw()},'pl'+(on?' on':''));var av=document.createElement('span');av.className='av';av.textContent=on?'🔊':x.n.replace(/^(إذاعة |الشيخ )/,'').charAt(0);var nm=document.createElement('span');nm.textContent=x.n;b.append(av,nm);g.appendChild(c);cards.push([c,nz(x.n)])});
+var b=btn(c,'',function(){
+if(x.us[0].indexOf('sadaa.app/ar/station/mp3quran-307')===0){window.open(x.us[0],'_blank','noopener');return}
+play(list,i);draw()
+},'pl'+(on?' on':''));var av=document.createElement('span');av.className='av';av.textContent=on?'🔊':x.n.replace(/^(إذاعة |الشيخ )/,'').charAt(0);var nm=document.createElement('span');nm.textContent=x.n;b.append(av,nm);g.appendChild(c);cards.push([c,nz(x.n)])});
 f.oninput=function(){var q=nz(f.value.trim());cards.forEach(function(c){c[0].style.display=c[1].indexOf(q)>-1?'':'none'})};
 el('small','البث من مواقع خارجية، وقد تتوقف إذاعة مؤقتاً.')}}
 if(v=='p'){
