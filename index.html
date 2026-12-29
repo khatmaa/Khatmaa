@@ -69,7 +69,32 @@ small{display:block;color:var(--gold)}
 <div id="pv"><div class="bar"><button id="pc">✕ إغلاق</button><button id="pr">⟳ تدوير</button><a id="py" target="_blank" rel="noopener">يوتيوب ↗</a></div><div id="st"></div></div>
 <div id="rp"><div class="rh"><span><b id="rn"></b><small id="rs"></small></span><button id="rx">✕</button></div><div class="rc"><button id="rb">⏮</button><button id="rt">▶</button><button id="rf">⏭</button><button id="sl" aria-label="مؤقت النوم">🌙</button><input id="rv" type="range" min="0" max="1" step="0.05" value="1" aria-label="الصوت"></div></div>
 <nav class="nav"><button id="nh">🏠 الرئيسية</button><button id="nl">🕋 الحرمين مباشر</button><button id="ns">⚙️ الإعدادات</button></nav>
-<script src="radios.js"></script>
+<script>
+/* إذاعات ختمة العمر — كل سطر: الاسم|رابط أساسي|رابط احتياطي (الروابط اختيارية: يُكمَل الباقي من mp3quran) */
+var Q='https://backup.qurango.net/radio/', M='https://radio.mp3islam.com/listen/';
+var RADIO = {
+  api: 'https://mp3quran.net/api/v3/radios?language=ar',
+  cats: [
+    {t:'حفص', r:'hafs', items:[
+      'محمد صديق المنشاوي|'+Q+'mohammed_siddiq_alminshawi|'+M+'minshawi/radio.mp3',
+      'محمود خليل الحصري','عبد الباسط عبد الصمد|'+M+'abdulbasit/radio.mp3',
+      'محمود علي البنا|'+Q+'mahmoud_ali__albanna','مصطفى إسماعيل','محمد رفعت','محمد الطبلاوي','محمد أيوب',
+      'سعود الشريم|'+M+'alshuraim/radio.mp3','عبد الرحمن السديس|'+Q+'abdulrahman_alsudaes|'+M+'sudais/radio.mp3',
+      'ماهر المعيقلي|'+Q+'maher','ياسر الدوسري|'+Q+'yasser_aldosari','عبد الله الجهني','علي الحذيفي','بندر بليلة',
+      'مشاري العفاسي|'+Q+'mishary_alafasi','سعد الغامدي','أبو بكر الشاطري','فارس عباد|https://qurango.net/radio/fares_abbad',
+      'ناصر القطامي','أحمد العجمي|'+Q+'ahmad_alajmy','إدريس أبكر|'+Q+'idrees_abkr','هاني الرفاعي',
+      'خالد الجليل|'+Q+'khalid_aljileel','عبد العزيز سحيم','رعد الكردي']},
+    {t:'ورش', r:'warsh', items:['عبد الباسط عبد الصمد|'+Q+'abdulbasit_abdulsamad_warsh','ياسين الجزائري','عمر القزابري','العيون الكوشي','هشام الهراز','رشيد بلعالية','عبد المجيب بنكيران','مصطفى غربي']},
+    {t:'إذاعات', r:'gen', items:[
+      'إذاعة القرآن الكريم - القاهرة 🇪🇬|https://stream.radiojar.com/8s5u5tpdtwzuv',
+      'إذاعة الزيتونة للقرآن الكريم 🇹🇳|https://radio.radiotunisienne.tn/radiozaitouna',
+      'إذاعة القرآن الكريم من مكة المكرمة 🇸🇦|https://n05.radiojar.com/4wqre23fytzuv|https://edge.mixlr.com/channel/rwumx',
+      'إذاعة القرآن الكريم السعودية 🇸🇦|https://live.kwikmotion.com/sbrksaquranradiolive/srpksaquranradio/playlist.m3u8|https://m.live.net.sa:1935/live/quransa/playlist.m3u8|https://stream.radiojar.com/0tpy1h0kxtzuv',
+      'إذاعة الشارقة للقرآن الكريم 🇦🇪|https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio|https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8',
+      'تلاوات خاشعة|'+Q+'tarateel','آيات السكينة|https://qurango.net/radio/sakeenah']}
+  ]
+};
+</script>
 <script>
 var S={r:'',d:{},last:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('khatma')||'{}'))}catch(e){}
@@ -403,8 +428,10 @@ var PK=0,ST=0,RL=null,RLtried=0,au=new Audio(),PQ=[],PI=0;
 function nz(t){return t.replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/عبد /g,'عبد')}
 function find(n,r){if(!RL||r=='gen'&&!RL.length)return '';var w=nz(n).split(' ').filter(function(x){return x.length>2&&x!='اذاعه'&&x!='القران'&&x!='الكريم'&&x!='من'});var m=RL.filter(function(x){var t=nz(x.name),ws=t.indexOf('ورش')>-1,other=/قالون|الدوري|السوسي|شعبه|خلف|البزي|قنبل|ترجمه|تفسير/.test(t);if(r=='warsh'&&!ws)return false;if(r=='hafs'&&(ws||other))return false;return w.length&&w.every(function(y){return t.indexOf(y.replace(/^ال/,''))>-1})});return m.length?m[0].url:''}
 function bar(st){var b=document.getElementById('rp');b.style.display='block';document.getElementById('rn').textContent=PQ[PI].n;document.getElementById('rs').textContent=st;document.getElementById('rt').textContent=au.paused?'▶':'⏸'}
-function play(q,i){PQ=q;PI=(i+q.length)%q.length;PK=0;au.src=PQ[PI].us[0];document.body.classList.add('rad');if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:PQ[PI].n,artist:'راديو القرآن الكريم'});bar('⏳ جارٍ التحميل…');au.play().catch(function(){bar('تعذر التشغيل')})}
-au.onplaying=function(){bar('🔴 يُبث الآن')};au.onwaiting=function(){bar('⏳ جارٍ التحميل…')};au.onpause=function(){if(au.getAttribute('src'))bar('متوقف')};au.onerror=function(){if(!au.getAttribute('src'))return;var u=PQ[PI].us[++PK];if(u){au.src=u;au.play().catch(function(){})}else bar('هذا البث متوقف حالياً')};
+function play(q,i){PQ=q;PI=(i+q.length)%q.length;PK=0;au.src=PQ[PI].us[0];document.body.classList.add('rad');if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:PQ[PI].n,artist:'راديو القرآن الكريم'});bar('⏳ جارٍ التحميل…');watch();au.play().catch(function(e){if(e&&e.name=='NotAllowedError'){clearTimeout(WD);bar('اضغط ▶ للتشغيل')}})}
+au.onplaying=function(){bar('🔴 يُبث الآن')};au.onwaiting=function(){bar('⏳ جارٍ التحميل…')};au.onpause=function(){if(au.getAttribute('src'))bar('متوقف')};var WD=0;function nxt(){clearTimeout(WD);if(!au.getAttribute('src'))return;var u=PQ[PI].us[++PK];if(u){au.src=u;bar('⏳ رابط بديل…');au.play().catch(function(){});watch()}else bar('هذا البث متوقف حالياً')}
+function watch(){clearTimeout(WD);WD=setTimeout(nxt,15000)}
+au.onerror=nxt;au.addEventListener('playing',function(){clearTimeout(WD)});au.addEventListener('pause',function(){clearTimeout(WD)});
 document.getElementById('rt').onclick=function(){au.paused?au.play():au.pause()};
 document.getElementById('rb').onclick=function(){play(PQ,PI-1)};document.getElementById('rf').onclick=function(){play(PQ,PI+1)};
 var SM=[0,15,30,60],si=0;document.getElementById('sl').onclick=function(){si=(si+1)%4;clearTimeout(ST);this.textContent=SM[si]?SM[si]+'د':'🌙';if(SM[si])ST=setTimeout(function(){au.pause()},SM[si]*60000)};
